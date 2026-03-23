@@ -1,0 +1,116 @@
+LAMMPS (22 Jul 2025 - Update 3)
+########################################################
+# min_argon.in — Energy minimization for Argon system
+# Energy in Kcal/Mol, time in fs, distance in angstroms.
+#                        DEFINE VARIABLES
+#####################################################################
+variable       out     equal   100      #timestep
+variable       step    equal   1        #fs
+variable       dumptrj equal   50       #timestep
+variable       seed    equal   7545     #unitless
+
+#********************PREPARE THE SYSTEM*****************************
+boundary       p p p
+units          real
+atom_style     atomic
+atom_modify    map array sort 0 0
+
+read_data      iconf_argon.dat
+Reading data file ...
+  orthogonal box = (-0.004 0.019 -0.0005) to (19.996 20.019 19.9995)
+  1 by 1 by 1 MPI processor grid
+  reading atoms ...
+  512 atoms
+  read_data CPU = 0.003 seconds
+#**************************FF DETAILS*******************************
+# Argon LJ parameters
+# epsilon = 0.2385 kcal/mol
+# sigma   = 3.405 Å
+pair_style     lj/cut 10
+pair_coeff     * * 0.2385 3.405 10
+#************************ Initialize *******************************
+neighbor       2.0 nsq
+neigh_modify   delay 0 every 1 check yes
+timestep       ${step}
+timestep       1
+
+#********************** Write Log File *****************************
+thermo         ${out}
+thermo         100
+thermo_style   custom step temp atoms etotal ke pe press lx ly lz enthalpy density
+thermo_modify  flush yes
+
+#*********************** Dump Trajectory ***************************
+dump           1 all custom ${dumptrj} coord.lammpstrj id type xs ys zs
+dump           1 all custom 50 coord.lammpstrj id type xs ys zs
+
+#********************Energy Minimization****************************
+minimize       1e-8 1e-10 100000 1000000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 12
+  ghost atom cutoff = 12
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair lj/cut, perpetual
+      attributes: half, newton on
+      pair build: half/nsq/newton
+      stencil: none
+      bin: none
+Per MPI rank memory allocation (min/avg/max) = 4.656 | 4.656 | 4.656 Mbytes
+   Step          Temp         Atoms        TotEng         KinEng         PotEng         Press            Lx             Ly             Lz          Enthalpy       Density    
+         0   0                    512   4.0645364e+09  0              4.0645364e+09  1.3935178e+11  20             20             20             2.0322959e+10  4.2454534    
+       100   0                    512   24693.121      0              24693.121      1045213.1      20             20             20             146640         4.2454534    
+       200   0                    512   23519.465      0              23519.465      1003505.3      20             20             20             140600.23      4.2454534    
+       300   0                    512   23309.187      0              23309.187      995997.77      20             20             20             139514.03      4.2454534    
+       400   0                    512   23078.679      0              23078.679      987790.43      20             20             20             138325.96      4.2454534    
+       500   0                    512   23046.904      0              23046.904      986691.52      20             20             20             138165.97      4.2454534    
+       600   0                    512   23000.102      0              23000.102      984974.73      20             20             20             137918.87      4.2454534    
+       700   0                    512   22927.494      0              22927.494      982380.83      20             20             20             137543.63      4.2454534    
+       800   0                    512   22907.246      0              22907.246      981668.75      20             20             20             137440.3       4.2454534    
+       866   0                    512   22889.823      0              22889.823      981065.68      20             20             20             137352.52      4.2454534    
+Loop time of 3.98173 on 1 procs for 866 steps with 512 atoms
+
+99.6% CPU use with 1 MPI tasks x no OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+      4064536443.93159   22889.8234870023   22889.8233393251
+  Force two-norm initial, final = 1.060139e+11 1.8097701
+  Force max component initial, final = 7.0148262e+10 0.45602637
+  Final line search alpha, max atom move = 0.14505865 0.066150571
+  Iterations, force evaluations = 866 1649
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 3.5342     | 3.5342     | 3.5342     |   0.0 | 88.76
+Neigh   | 0.386      | 0.386      | 0.386      |   0.0 |  9.69
+Comm    | 0.030429   | 0.030429   | 0.030429   |   0.0 |  0.76
+Output  | 0.0078379  | 0.0078379  | 0.0078379  |   0.0 |  0.20
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.02326    |            |       |  0.58
+
+Nlocal:            512 ave         512 max         512 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           4951 ave        4951 max        4951 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         118942 ave      118942 max      118942 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 118942
+Ave neighs/atom = 232.30859
+Neighbor list builds = 20
+Dangerous builds = 0
+min_style      cg
+
+#*********************Dump Coordinates******************************
+write_restart  restart_final.end
+System init for write_restart ...
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+write_data     minimized_argon.data
+System init for write_data ...
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Total wall time: 0:00:04
